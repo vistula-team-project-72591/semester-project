@@ -16,10 +16,10 @@
     <form id="task-form" class="card" autocomplete="off">
       <input type="hidden" id="task-edit-id">
       <label for="task-title">Title</label>
-      <input type="text" id="task-title" name="title" placeholder="e.g. Learn Git" required>
+      <input type="text" id="task-title" name="title" maxlength="200" placeholder="e.g. Learn Git" required>
 
       <label for="task-description">Description</label>
-      <textarea id="task-description" name="description" rows="3" placeholder="Optional details"></textarea>
+      <textarea id="task-description" name="description" maxlength="2000" rows="3" placeholder="Optional details"></textarea>
 
       <div class="form-actions">
         <button type="submit" id="task-submit">Add Task</button>
