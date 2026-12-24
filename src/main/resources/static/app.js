@@ -1,7 +1,6 @@
-// Task Manager – Supabase REST API (no backend server)
+// Task Manager – talks to our own Spring Boot REST API
 
-let API_URL = '';
-let HEADERS = {};
+const API_URL = '/api/tasks';
 
 const form = document.getElementById('task-form');
 const titleInput = document.getElementById('task-title');
@@ -27,7 +26,7 @@ function showStatus(text, type = 'info') {
 async function request(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    headers: { ...HEADERS, ...(options.headers || {}) }
+    headers: { 'Content-Type': 'application/json' }
   });
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`;
@@ -42,11 +41,11 @@ async function request(path, options = {}) {
 
 // ---------- API ----------
 const api = {
-  getAll: () => request('?select=*&order=id.asc'),
-  getById: (id) => request(`?id=eq.${id}&select=*`),
+  getAll: () => request(''),
+  getById: (id) => request(`/${id}`),
   create: (task) => request('', { method: 'POST', body: JSON.stringify(task) }),
-  update: (id, fields) => request(`?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(fields) }),
-  remove: (id) => request(`?id=eq.${id}`, { method: 'DELETE' })
+  update: (id, task) => request(`/${id}`, { method: 'PUT', body: JSON.stringify(task) }),
+  remove: (id) => request(`/${id}`, { method: 'DELETE' })
 };
 
 // ---------- Rendering ----------
@@ -133,7 +132,9 @@ form.addEventListener('submit', async (e) => {
   try {
     const id = editIdInput.value;
     if (id) {
-      await api.update(id, { title, description });
+      // PUT replaces the whole task, so keep its current status
+      const { completed } = await api.getById(id);
+      await api.update(id, { title, description, completed });
       showStatus('Task updated.', 'success');
     } else {
       await api.create({ title, description, completed: false });
@@ -159,12 +160,12 @@ list.addEventListener('click', async (e) => {
   try {
     if (btn.classList.contains('toggle-task')) {
       const completed = !item.classList.contains('done');
-      await api.update(id, { completed });
+      const task = await api.getById(id);
+      await api.update(id, { ...task, completed });
       showStatus(completed ? 'Task completed.' : 'Task marked incomplete.', 'success');
       await loadTasks();
     } else if (btn.classList.contains('edit-task')) {
-      const [task] = await api.getById(id);
-      if (!task) throw new Error('Task not found');
+      const task = await api.getById(id);
       editIdInput.value = task.id;
       titleInput.value = task.title;
       descInput.value = task.description || '';
@@ -183,23 +184,4 @@ list.addEventListener('click', async (e) => {
   }
 });
 
-// ---------- Init ----------
-async function init() {
-  try {
-    const res = await fetch('config.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error('config.json not found');
-    const config = await res.json();
-    const table = config.tableName || 'tasks';
-    API_URL = `${config.supabaseUrl.replace(/\/$/, '')}/rest/v1/${table}`;
-    HEADERS = {
-      apikey: config.supabasePublishableKey,
-      'Content-Type': 'application/json',
-      Prefer: 'return=representation'
-    };
-    await loadTasks();
-  } catch (err) {
-    showStatus(`Configuration error: ${err.message}`, 'error');
-  }
-}
-
-init();
+loadTasks();

@@ -1,99 +1,100 @@
-# Task Manager – Vistula Team Project
+# Task Manager – Semester Project
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![Java](https://img.shields.io/badge/Java-17+-E76F00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?logo=supabase&logoColor=white)
-![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?logo=githubpages&logoColor=white)
 
-A simple online Task Manager built with plain HTML, CSS and JavaScript. Tasks are stored in a Supabase PostgreSQL database and accessed through the auto-generated Supabase REST API. No backend server needed.
+A web application for managing tasks, with its own Java REST API and an SQL database.
 
-**Student ID:** 72591
-
-## Links
-
-| Resource | URL |
-|---|---|
-| Live app | https://vistula-team-project-72591.github.io/vistula-task-manager/ |
-| Repository | https://github.com/vistula-team-project-72591/vistula-task-manager |
-| Contributor page | https://vistula-team-project-72591.github.io/vistula-task-manager/contribution.html |
-| Contributor JSON | https://vistula-team-project-72591.github.io/vistula-task-manager/contribution.json |
-
-## Pull Requests
-
-| Direction | Link |
-|---|---|
-| My PR merged into partner's repo | https://github.com/vistula-team-project-73179/vistula-task-manager/pull/1 |
-| Partner's PR merged into my repo | https://github.com/vistula-team-project-72591/vistula-task-manager/pull/2 |
+**Team:** 72591, 73179
 
 ## Features
 
-- View all tasks
-- Add, edit and delete tasks
+- View, add, edit and delete tasks
 - Mark tasks as completed / incomplete
-- Persistent storage in Supabase
-- Error messages for failed operations
+- Input validation with clear error messages
+- Persistent storage: PostgreSQL, or a local H2 file for development
 
-## Database
+## Architecture
 
-Table `tasks`:
+```mermaid
+flowchart LR
+  UI["Browser<br/>HTML, CSS, JS"] -->|"JSON, /api/tasks"| C[TaskController]
+  subgraph Spring Boot
+    C --> S[TaskService] --> R[TaskRepository]
+  end
+  R -->|SQL| DB[("PostgreSQL / H2")]
+```
 
-| Column | Type | Notes |
+| Layer | Responsibility |
+|---|---|
+| `TaskController` | HTTP endpoints and status codes |
+| `TaskService` | Application logic |
+| `TaskRepository` | Database access (Spring Data JPA) |
+| `ApiExceptionHandler` | Converts errors to JSON |
+
+## REST API
+
+| Method | Path | Result |
 |---|---|---|
-| id | BIGINT | Primary key, identity |
-| title | TEXT | Required |
-| description | TEXT | Optional |
-| completed | BOOLEAN | Default `false` |
+| GET | `/api/tasks` | 200, all tasks |
+| GET | `/api/tasks/{id}` | 200, or 404 |
+| POST | `/api/tasks` | 201, or 400 |
+| PUT | `/api/tasks/{id}` | 200, 400 or 404 |
+| DELETE | `/api/tasks/{id}` | 204, or 404 |
 
-Setup script with RLS policies: [`supabase-setup.sql`](supabase-setup.sql)
+```http
+POST /api/tasks
+Content-Type: application/json
 
-## REST API usage
-
-Base URL: `https://wrbrgcpzvrplujnuqqtx.supabase.co/rest/v1`
-
-```js
-const headers = { apikey: KEY, 'Content-Type': 'application/json' };
-
-// Get all tasks
-fetch(`${BASE}/tasks?select=*`, { headers });
-
-// Create
-fetch(`${BASE}/tasks`, {
-  method: 'POST', headers,
-  body: JSON.stringify({ title: 'Learn Git', description: 'Practice', completed: false })
-});
-
-// Update
-fetch(`${BASE}/tasks?id=eq.1`, {
-  method: 'PATCH', headers,
-  body: JSON.stringify({ completed: true })
-});
-
-// Delete
-fetch(`${BASE}/tasks?id=eq.1`, { method: 'DELETE', headers });
+{"title": "Learn Spring", "description": "Read docs", "completed": false}
 ```
 
-## Project structure
+```json
+{"id": 1, "title": "Learn Spring", "description": "Read docs", "completed": false}
+```
 
-```
-vistula-task-manager/
-├── index.html          # Main page
-├── app.js              # CRUD logic (fetch + Supabase REST)
-├── style.css           # Styles
-├── config.json         # Public Supabase config
-├── supabase-setup.sql  # Table + RLS policies
-├── contribution.html   # Added by partner via PR
-├── contribution.json   # Added by partner via PR
-└── README.md
-```
+Errors look like `{"message": "Title is required"}`.
 
 ## Run locally
 
+Requires JDK 17 or newer, plus Maven (IntelliJ IDEA has it built in).
+
 ```bash
-git clone https://github.com/vistula-team-project-72591/vistula-task-manager.git
-cd vistula-task-manager
-python -m http.server 8000
-# open http://localhost:8000
+git clone https://github.com/vistula-team-project-72591/semester-project.git
+cd semester-project
+mvn spring-boot:run
 ```
 
-> Only the public publishable key is stored in `config.json`. The database contains test data only.
+Open http://localhost:8080. Data is saved in `data/`, no database setup needed.
+
+### With PostgreSQL / Supabase
+
+Set these environment variables before starting:
+
+| Variable | Example |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `postgres` |
+| `DB_URL` | `jdbc:postgresql://HOST:5432/postgres` |
+| `DB_USER` | database user |
+| `DB_PASSWORD` | database password (never commit it) |
+
+The `project_tasks` table is created on first start.
+
+## Tests
+
+```bash
+mvn test
+```
+
+## Screenshots
+
+TODO: add screenshots of the running application.
+
+## Contributions
+
+| Student ID | Contribution |
+|---|---|
+| 72591 | TODO |
+| 73179 | TODO |
