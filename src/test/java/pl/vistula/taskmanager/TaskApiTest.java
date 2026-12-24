@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -137,5 +139,27 @@ class TaskApiTest {
 
         mvc.perform(get("/api/tasks").param("completed", "false").param("priority", "HIGH"))
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void countsTasksForStatistics() throws Exception {
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+        savedTask("No due date");
+
+        Task late = savedTask("Late");
+        late.setDueDate(yesterday);
+        repository.save(late);
+
+        Task done = savedTask("Done, so not overdue");
+        done.setDueDate(yesterday);
+        done.setCompleted(true);
+        repository.save(done);
+
+        mvc.perform(get("/api/tasks/stats"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(3))
+                .andExpect(jsonPath("$.completed").value(1))
+                .andExpect(jsonPath("$.active").value(2))
+                .andExpect(jsonPath("$.overdue").value(1));
     }
 }

@@ -43,6 +43,11 @@ input, textarea, select {
 .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
 .form-row > div { flex: 1 1 180px; }
 
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.stat dt { color: var(--muted); font-size: .85rem; }
+.stat dd { margin: 4px 0 0; font-size: 1.5rem; font-weight: 700; }
+
 .filters { margin-bottom: 16px; }
 
 .form-actions { display: flex; gap: 8px; margin-top: 12px; }
