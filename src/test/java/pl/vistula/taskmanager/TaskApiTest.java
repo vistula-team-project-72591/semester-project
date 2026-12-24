@@ -77,4 +77,30 @@ class TaskApiTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Title is required"));
     }
+
+    @Test
+    void savesPriorityAndDueDate() throws Exception {
+        mvc.perform(post("/api/tasks").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Exam\",\"priority\":\"HIGH\",\"dueDate\":\"2027-01-02\"}"))
+                .andExpect(status().isCreated());
+
+        mvc.perform(get("/api/tasks"))
+                .andExpect(jsonPath("$[0].priority").value("HIGH"))
+                .andExpect(jsonPath("$[0].dueDate").value("2027-01-02"));
+    }
+
+    @Test
+    void usesMediumPriorityByDefault() throws Exception {
+        mvc.perform(post("/api/tasks").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Simple\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.priority").value("MEDIUM"));
+    }
+
+    @Test
+    void rejectsUnknownPriority() throws Exception {
+        mvc.perform(post("/api/tasks").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"Bad\",\"priority\":\"URGENT\"}"))
+                .andExpect(status().isBadRequest());
+    }
 }

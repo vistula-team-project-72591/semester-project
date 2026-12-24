@@ -39,6 +39,8 @@ public class TaskService {
         task.setTitle(request.title().trim());
         task.setDescription(request.description());
         task.setCompleted(request.completed());
+        task.setPriority(request.priority());
+        task.setDueDate(request.dueDate());
         return repository.save(task);
     }
 }
