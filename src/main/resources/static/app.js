@@ -45,6 +45,7 @@ async function request(path, options = {}) {
 // ---------- API ----------
 const api = {
   getAll: (filters) => request(`?${filters}`),
+  getStats: () => request('/stats'),
   getById: (id) => request(`/${id}`),
   create: (task) => request('', { method: 'POST', body: JSON.stringify(task) }),
   update: (id, task) => request(`/${id}`, { method: 'PUT', body: JSON.stringify(task) }),
@@ -81,6 +82,12 @@ function isOverdue(task) {
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((n) => String(n).padStart(2, '0')).join('-');
   return !task.completed && Boolean(task.dueDate) && task.dueDate < today;
+}
+
+function renderStats(stats) {
+  ['total', 'completed', 'active', 'overdue'].forEach((name) => {
+    document.getElementById(`stat-${name}`).textContent = stats[name];
+  });
 }
 
 function createTaskElement(task) {
@@ -147,9 +154,11 @@ let lastRequest = 0;
 async function loadTasks() {
   const requestId = ++lastRequest;
   try {
-    const tasks = await api.getAll(currentFilters());
+    const [tasks, stats] = await Promise.all([api.getAll(currentFilters()), api.getStats()]);
     // Ignore a slow answer if a newer search has already started
-    if (requestId === lastRequest) renderTasks(tasks);
+    if (requestId !== lastRequest) return;
+    renderTasks(tasks);
+    renderStats(stats);
   } catch (err) {
     showStatus(`Could not load tasks: ${err.message}`, 'error');
   }

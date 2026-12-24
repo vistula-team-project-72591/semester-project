@@ -1,5 +1,6 @@
 package pl.vistula.taskmanager;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
@@ -23,6 +24,21 @@ public class TaskService {
                 .filter(task -> completed == null || task.isCompleted() == completed)
                 .filter(task -> priority == null || task.getPriority() == priority)
                 .toList();
+    }
+
+    /** Counts all tasks, regardless of the filters. */
+    public TaskStats stats() {
+        List<Task> tasks = repository.findAll();
+        LocalDate today = LocalDate.now();
+
+        long total = tasks.size();
+        long completed = tasks.stream().filter(Task::isCompleted).count();
+        long overdue = tasks.stream()
+                .filter(task -> !task.isCompleted())
+                .filter(task -> task.getDueDate() != null && task.getDueDate().isBefore(today))
+                .count();
+
+        return new TaskStats(total, completed, total - completed, overdue);
     }
 
     private boolean contains(String value, String text) {

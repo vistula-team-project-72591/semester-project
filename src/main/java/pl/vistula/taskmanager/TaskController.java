@@ -34,6 +34,11 @@ public class TaskController {
         return service.findAll(search, completed, priority);
     }
 
+    @GetMapping("/stats")
+    public TaskStats stats() {
+        return service.stats();
+    }
+
     @GetMapping("/{id}")
     public Task getOne(@PathVariable Long id) {
         return service.findById(id);

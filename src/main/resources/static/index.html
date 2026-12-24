@@ -10,7 +10,7 @@
   <main class="container">
     <header class="header">
       <h1>Task Manager</h1>
-      <p class="student">Student ID: <span id="student-id">72591</span></p>
+      <p class="student">Student IDs: <span id="student-id">72591, 73179</span></p>
     </header>
 
     <form id="task-form" class="card" autocomplete="off">
@@ -43,6 +43,13 @@
     </form>
 
     <div id="status-message" class="status" role="status" aria-live="polite"></div>
+
+    <dl class="stats" aria-label="Task statistics">
+      <div class="stat"><dt>Total</dt><dd id="stat-total">0</dd></div>
+      <div class="stat"><dt>Completed</dt><dd id="stat-completed">0</dd></div>
+      <div class="stat"><dt>Active</dt><dd id="stat-active">0</dd></div>
+      <div class="stat"><dt>Overdue</dt><dd id="stat-overdue">0</dd></div>
+    </dl>
 
     <form id="filter-form" class="form-row filters" role="search">
       <div>
