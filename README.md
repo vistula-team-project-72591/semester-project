@@ -95,13 +95,33 @@ The `project_tasks` table is created on first start.
 mvn test
 ```
 
+10 API tests run the whole application against an in-memory database, so no setup is needed.
+
 ## Screenshots
 
-TODO: add screenshots of the running application.
+**Task list with statistics**
+
+![Task list with statistics](docs/screenshots/tasks.png)
+
+**Filter by priority**
+
+![Tasks filtered by high priority](docs/screenshots/filter.png)
+
+**The same tasks in PostgreSQL (Supabase)**
+
+![Table project_tasks in Supabase](docs/screenshots/postgres.png)
+
+**API tests**
+
+![All 10 tests passed](docs/screenshots/tests.png)
 
 ## Contributions
 
 | Student ID | Contribution |
 |---|---|
-| 72591 | TODO |
-| 73179 | TODO |
+| 72591 | Spring Boot backend and REST API, database and PostgreSQL setup, priority and due date, review of PRs #3 and #4 |
+| 73179 | Search and filters, statistics, review of PRs #1 and #2 |
+
+All changes were made in feature branches and merged through [pull requests](https://github.com/vistula-team-project-72591/semester-project/pulls?q=is%3Apr).
+
+An AI assistant (Claude) was used to write code and documentation. Both authors ran, tested and reviewed the result.
