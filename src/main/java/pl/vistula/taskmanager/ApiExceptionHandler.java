@@ -33,6 +33,6 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> badJson(HttpMessageNotReadableException ex) {
-        return Map.of("message", "Request body is not valid JSON");
+        return Map.of("message", "Request body is not valid JSON or has a wrong field value");
     }
 }

@@ -13,6 +13,7 @@ A web application for managing tasks, with its own Java REST API and an SQL data
 
 - View, add, edit and delete tasks
 - Mark tasks as completed / incomplete
+- Priority (low, medium, high) and due date, overdue tasks are highlighted
 - Input validation with clear error messages
 - Persistent storage: PostgreSQL, or a local H2 file for development
 
@@ -48,12 +49,14 @@ flowchart LR
 POST /api/tasks
 Content-Type: application/json
 
-{"title": "Learn Spring", "description": "Read docs", "completed": false}
+{"title": "Learn Spring", "description": "Read docs", "completed": false, "priority": "HIGH", "dueDate": "2027-01-02"}
 ```
 
 ```json
-{"id": 1, "title": "Learn Spring", "description": "Read docs", "completed": false}
+{"id": 1, "title": "Learn Spring", "description": "Read docs", "completed": false, "priority": "HIGH", "dueDate": "2027-01-02"}
 ```
+
+`priority` is `LOW`, `MEDIUM` (default) or `HIGH`; `dueDate` is optional.
 
 Errors look like `{"message": "Title is required"}`.
 

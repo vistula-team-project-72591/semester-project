@@ -1,5 +1,7 @@
 package pl.vistula.taskmanager;
 
+import java.time.LocalDate;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -12,5 +14,16 @@ public record TaskRequest(
         @Size(max = 2000, message = "Description must be at most 2000 characters")
         String description,
 
-        boolean completed) {
+        boolean completed,
+
+        Priority priority,
+
+        LocalDate dueDate) {
+
+    /** Priority is optional in JSON; MEDIUM is the default. */
+    public TaskRequest {
+        if (priority == null) {
+            priority = Priority.MEDIUM;
+        }
+    }
 }

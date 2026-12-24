@@ -5,6 +5,8 @@ const API_URL = '/api/tasks';
 const form = document.getElementById('task-form');
 const titleInput = document.getElementById('task-title');
 const descInput = document.getElementById('task-description');
+const priorityInput = document.getElementById('task-priority');
+const dueDateInput = document.getElementById('task-due-date');
 const editIdInput = document.getElementById('task-edit-id');
 const submitBtn = document.getElementById('task-submit');
 const cancelBtn = document.getElementById('task-cancel');
@@ -61,6 +63,14 @@ function renderTasks(tasks) {
   tasks.forEach((task) => list.appendChild(createTaskElement(task)));
 }
 
+// Dates are YYYY-MM-DD strings, so they can be compared as text
+function isOverdue(task) {
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, '0')).join('-');
+  return !task.completed && Boolean(task.dueDate) && task.dueDate < today;
+}
+
 function createTaskElement(task) {
   const item = document.createElement('article');
   item.className = 'task-item' + (task.completed ? ' done' : '');
@@ -81,7 +91,23 @@ function createTaskElement(task) {
   status.className = 'task-status';
   status.textContent = task.completed ? 'Completed' : 'Not completed';
 
-  body.append(title, desc, status);
+  const priority = document.createElement('span');
+  priority.className = `task-priority priority-${task.priority.toLowerCase()}`;
+  priority.textContent = `${task.priority.toLowerCase()} priority`;
+
+  const meta = document.createElement('div');
+  meta.className = 'task-meta';
+  meta.append(status, priority);
+
+  if (task.dueDate) {
+    const due = document.createElement('span');
+    const overdue = isOverdue(task);
+    due.className = 'task-due' + (overdue ? ' overdue' : '');
+    due.textContent = `${overdue ? 'Overdue' : 'Due'}: ${task.dueDate}`;
+    meta.append(due);
+  }
+
+  body.append(title, desc, meta);
 
   const actions = document.createElement('div');
   actions.className = 'task-actions';
@@ -123,6 +149,8 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const title = titleInput.value.trim();
   const description = descInput.value.trim();
+  const priority = priorityInput.value;
+  const dueDate = dueDateInput.value || null;
   if (!title) {
     showStatus('Title is required.', 'error');
     return;
@@ -134,10 +162,10 @@ form.addEventListener('submit', async (e) => {
     if (id) {
       // PUT replaces the whole task, so keep its current status
       const { completed } = await api.getById(id);
-      await api.update(id, { title, description, completed });
+      await api.update(id, { title, description, completed, priority, dueDate });
       showStatus('Task updated.', 'success');
     } else {
-      await api.create({ title, description, completed: false });
+      await api.create({ title, description, completed: false, priority, dueDate });
       showStatus('Task added.', 'success');
     }
     resetForm();
@@ -169,6 +197,8 @@ list.addEventListener('click', async (e) => {
       editIdInput.value = task.id;
       titleInput.value = task.title;
       descInput.value = task.description || '';
+      priorityInput.value = task.priority;
+      dueDateInput.value = task.dueDate || '';
       submitBtn.textContent = 'Save Changes';
       cancelBtn.hidden = false;
       titleInput.focus();

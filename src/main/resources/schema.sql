@@ -4,3 +4,7 @@ create table if not exists project_tasks (
   description varchar(2000),
   completed   boolean       not null default false
 );
+
+-- Columns added later; "if not exists" also upgrades an existing database
+alter table project_tasks add column if not exists priority varchar(10) default 'MEDIUM' not null;
+alter table project_tasks add column if not exists due_date date;
