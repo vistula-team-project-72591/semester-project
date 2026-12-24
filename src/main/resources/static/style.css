@@ -43,6 +43,8 @@ input, textarea, select {
 .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
 .form-row > div { flex: 1 1 180px; }
 
+.filters { margin-bottom: 16px; }
+
 .form-actions { display: flex; gap: 8px; margin-top: 12px; }
 
 button {

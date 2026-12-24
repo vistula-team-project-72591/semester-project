@@ -10,6 +10,7 @@ const dueDateInput = document.getElementById('task-due-date');
 const editIdInput = document.getElementById('task-edit-id');
 const submitBtn = document.getElementById('task-submit');
 const cancelBtn = document.getElementById('task-cancel');
+const filterForm = document.getElementById('filter-form');
 const list = document.getElementById('task-list');
 const statusEl = document.getElementById('status-message');
 
@@ -43,12 +44,21 @@ async function request(path, options = {}) {
 
 // ---------- API ----------
 const api = {
-  getAll: () => request(''),
+  getAll: (filters) => request(`?${filters}`),
   getById: (id) => request(`/${id}`),
   create: (task) => request('', { method: 'POST', body: JSON.stringify(task) }),
   update: (id, task) => request(`/${id}`, { method: 'PUT', body: JSON.stringify(task) }),
   remove: (id) => request(`/${id}`, { method: 'DELETE' })
 };
+
+// Only the filters that are filled in, e.g. "search=exam&priority=HIGH"
+function currentFilters() {
+  const params = new URLSearchParams();
+  new FormData(filterForm).forEach((value, name) => {
+    if (value.trim()) params.set(name, value.trim());
+  });
+  return params.toString();
+}
 
 // ---------- Rendering ----------
 function renderTasks(tasks) {
@@ -56,7 +66,9 @@ function renderTasks(tasks) {
   if (!tasks.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = 'No tasks yet. Add your first one above.';
+    empty.textContent = currentFilters()
+      ? 'No matching tasks.'
+      : 'No tasks yet. Add your first one above.';
     list.appendChild(empty);
     return;
   }
@@ -130,9 +142,14 @@ function makeButton(cls, text) {
 }
 
 // ---------- Actions ----------
+let lastRequest = 0;
+
 async function loadTasks() {
+  const requestId = ++lastRequest;
   try {
-    renderTasks(await api.getAll());
+    const tasks = await api.getAll(currentFilters());
+    // Ignore a slow answer if a newer search has already started
+    if (requestId === lastRequest) renderTasks(tasks);
   } catch (err) {
     showStatus(`Could not load tasks: ${err.message}`, 'error');
   }
@@ -176,6 +193,13 @@ form.addEventListener('submit', async (e) => {
     submitBtn.disabled = false;
   }
 });
+
+// "input" fires for typing and for the dropdowns; wait until typing stops
+filterForm.addEventListener('input', () => {
+  clearTimeout(filterForm.timer);
+  filterForm.timer = setTimeout(loadTasks, 250);
+});
+filterForm.addEventListener('submit', (e) => e.preventDefault());
 
 cancelBtn.addEventListener('click', resetForm);
 
