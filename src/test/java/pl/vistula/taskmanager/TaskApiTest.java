@@ -103,4 +103,39 @@ class TaskApiTest {
                         .content("{\"title\":\"Bad\",\"priority\":\"URGENT\"}"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void searchesInTitleAndDescription() throws Exception {
+        savedTask("Math EXAM");
+        savedTask("Shopping");
+        Task notes = savedTask("Notes");
+        notes.setDescription("Prepare for the exam");
+        repository.save(notes);
+
+        mvc.perform(get("/api/tasks").param("search", "exam"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].title").value("Math EXAM"))
+                .andExpect(jsonPath("$[1].title").value("Notes"));
+    }
+
+    @Test
+    void filtersByStatusAndPriority() throws Exception {
+        savedTask("Active medium");
+        Task done = savedTask("Done high");
+        done.setCompleted(true);
+        done.setPriority(Priority.HIGH);
+        repository.save(done);
+
+        mvc.perform(get("/api/tasks").param("completed", "false"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Active medium"));
+
+        mvc.perform(get("/api/tasks").param("priority", "HIGH"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Done high"));
+
+        mvc.perform(get("/api/tasks").param("completed", "false").param("priority", "HIGH"))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
 }

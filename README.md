@@ -14,6 +14,7 @@ A web application for managing tasks, with its own Java REST API and an SQL data
 - View, add, edit and delete tasks
 - Mark tasks as completed / incomplete
 - Priority (low, medium, high) and due date, overdue tasks are highlighted
+- Search by text, filter by status and priority
 - Input validation with clear error messages
 - Persistent storage: PostgreSQL, or a local H2 file for development
 
@@ -40,6 +41,7 @@ flowchart LR
 | Method | Path | Result |
 |---|---|---|
 | GET | `/api/tasks` | 200, all tasks |
+| GET | `/api/tasks?search=exam&completed=false&priority=HIGH` | 200, filtered tasks (every parameter is optional) |
 | GET | `/api/tasks/{id}` | 200, or 404 |
 | POST | `/api/tasks` | 201, or 400 |
 | PUT | `/api/tasks/{id}` | 200, 400 or 404 |

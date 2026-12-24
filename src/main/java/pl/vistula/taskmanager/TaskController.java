@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,8 +27,11 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> getAll() {
-        return service.findAll();
+    public List<Task> getAll(
+            @RequestParam(defaultValue = "") String search,
+            @RequestParam(required = false) Boolean completed,
+            @RequestParam(required = false) Priority priority) {
+        return service.findAll(search, completed, priority);
     }
 
     @GetMapping("/{id}")

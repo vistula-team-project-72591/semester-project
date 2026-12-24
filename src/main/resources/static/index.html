@@ -44,6 +44,30 @@
 
     <div id="status-message" class="status" role="status" aria-live="polite"></div>
 
+    <form id="filter-form" class="form-row filters" role="search">
+      <div>
+        <label for="filter-search">Search</label>
+        <input type="search" id="filter-search" name="search" placeholder="Title or description">
+      </div>
+      <div>
+        <label for="filter-completed">Status</label>
+        <select id="filter-completed" name="completed">
+          <option value="">All</option>
+          <option value="false">Active</option>
+          <option value="true">Completed</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter-priority">Priority</label>
+        <select id="filter-priority" name="priority">
+          <option value="">All</option>
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+      </div>
+    </form>
+
     <section id="task-list" class="task-list"></section>
 
     <footer class="footer">

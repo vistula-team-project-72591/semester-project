@@ -15,8 +15,18 @@ public class TaskService {
         this.repository = repository;
     }
 
-    public List<Task> findAll() {
-        return repository.findAll(Sort.by("id"));
+    /** A filter that is empty or null is ignored. */
+    public List<Task> findAll(String search, Boolean completed, Priority priority) {
+        String text = search.trim().toLowerCase();
+        return repository.findAll(Sort.by("id")).stream()
+                .filter(task -> contains(task.getTitle(), text) || contains(task.getDescription(), text))
+                .filter(task -> completed == null || task.isCompleted() == completed)
+                .filter(task -> priority == null || task.getPriority() == priority)
+                .toList();
+    }
+
+    private boolean contains(String value, String text) {
+        return value != null && value.toLowerCase().contains(text);
     }
 
     public Task findById(Long id) {
